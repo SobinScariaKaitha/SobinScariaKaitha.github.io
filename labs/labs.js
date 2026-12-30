@@ -47,7 +47,7 @@ hold(calm);
 
 /* ---- The video screen: starts by itself, muted ---- */
 const latest=LESSONS.reduce((a,l,i)=>l[1]?i:a,0);
-const SHOWS=[['2Vw-Y2JyFqo','Kai Tha','The official promo'],[LESSONS[latest][1],`Free class, Day ${latest+1}`,LESSONS[latest][0]],['Ix4mODF3qw0','Free class, Day 1','Start the course here'],['HYFbIbNJ7vQ','Zero 2 Hero','VLANs explained simply']];
+const SHOWS=[['dpQ0XcukM4E','KaiBooks promo','Run your whole shop from any device'],['2Vw-Y2JyFqo','Kai Tha demo','The family app'],[LESSONS[latest][1],`Free class, Day ${latest+1}`,LESSONS[latest][0]],['Ix4mODF3qw0','Free class, Day 1','Start the course here'],['HYFbIbNJ7vQ','Zero 2 Hero','VLANs explained simply']];
 const tv=$('#tv');let sound=false,ready=false;
 const say=(func,args=[])=>tv.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*');
 const label=()=>{$('#sound').textContent=sound?'Turn sound off':'Turn sound on'};
