@@ -27,7 +27,7 @@ const out=next<0?LESSONS.length:next,from=Math.max(0,Math.min(out-6,LESSONS.leng
 $('#days').innerHTML=LESSONS.slice(from,from+12).map(([t,v],k)=>{const i=from+k,done=i<out;
   return `<li${i===next?' class="now"':''}><strong>${i+1}</strong><span>${done?`<a href="${v?'https://youtu.be/'+v:PLAYLIST}">${esc(t)}</a><small>Out now</small>`:`${esc(t)}<small>${i===next?'Next: ':''}${day(at[i])}</small>`}</span></li>`}).join('');
 
-const line=['<span lang="ml">സൗജന്യ നെറ്റ്‌വർക്ക് ക്ലാസ്</span>','Free network class on Network Guardian',nextLine,'Monday, Wednesday and Saturday at 2:05 PM IST','Malayalam, with English audio'].map(x=>x[0]==='<'?x:`<span>${x}</span>`).join('');
+const line=['Free network class on Network Guardian',nextLine,'Monday, Wednesday and Saturday at 2:05 PM IST','Malayalam, with English audio'].map(x=>`<span>${x}</span>`).join('');
 $('#tick').innerHTML=line.repeat(4);
 
 /* Packets travelling along the links in the picture */
