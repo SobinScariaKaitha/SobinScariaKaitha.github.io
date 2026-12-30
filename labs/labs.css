@@ -88,3 +88,4 @@ footer{background:var(--deep);color:#a9bfd1;font-size:14px;padding:56px 0}footer
 }
 @media(max-width:560px){.wrap{width:calc(100% - 36px)}nav{gap:0}nav a{padding:12px 7px;font-size:14px}.brand{font-size:16px;gap:7px}.brand img{width:19px}#dots{gap:10px}#dots button{font-size:13px}.ctrl{gap:12px}.links a{grid-template-columns:minmax(0,1fr) 20px;gap:2px 10px}.links a span{grid-row:2}.links a::after{grid-area:1/2/3}.watch .screen{border-radius:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:860px) and (max-height:780px){#art{width:28svh;margin-left:-14svh;top:72px}}
