@@ -10,7 +10,8 @@ a{color:inherit}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:12px 24px;border:0;border-radius:4px;background:var(--gold);color:#1c1503;font:700 17px/1.2 Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover{background:#ffe27a}
 .bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--coal);padding:8px max(20px,calc((100vw - 1240px)/2))}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-stretch:112%;font-size:19px;text-decoration:none;white-space:nowrap}.brand img{width:34px}
+.brand{font-weight:800;font-stretch:118%;font-size:21px;color:var(--gold);text-decoration:none;white-space:nowrap}
+.appicon{width:76px;height:76px;object-fit:contain;padding:8px;background:var(--coal);border-radius:18px}.app .appicon{margin-bottom:18px}
 nav{display:flex;gap:4px}nav a{padding:10px 12px;text-decoration:none;font-weight:500}nav a:hover{text-decoration:underline}
 
 .reel{position:relative;height:min(82svh,780px);min-height:560px;overflow:hidden}
@@ -83,5 +84,5 @@ footer{background:var(--coal);font-size:14px;color:#c4c4c4;padding-block:32px!im
   .guardian::after{background:linear-gradient(#03060d80,#03060de6 45%)}.ad.family::after{background:linear-gradient(#140a3326,#140a33e6 58%)}
   .ad{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:24px}.ad.books,.ad.vana{flex-direction:column-reverse}.mark{width:auto;height:190px;max-height:none}
 }
-@media(max-width:520px){.bar{padding-inline:14px}nav a{padding:10px 7px;font-size:15px}.brand{font-size:0;gap:0}#dots{padding:0 12px}#dots button{font-size:13px}}
+@media(max-width:520px){.bar{padding-inline:14px}nav{gap:0}nav a{padding:10px 6px;font-size:14px}.brand{font-size:17px}#dots{padding:0 12px}#dots button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.ticker{overflow-x:auto}#packets{display:none}}
