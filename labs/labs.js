@@ -23,26 +23,59 @@ const day=t=>new Date(t).toLocaleDateString('en-IN',{weekday:'long',day:'numeric
 const nextLine=next<0?'All 45 lessons are out now.':`Next class: Day ${next+1}, ${day(at[next])}, 2:05\u00a0PM\u00a0IST`;
 $('[data-next]').textContent=nextLine;
 
-const out=next<0?LESSONS.length:next,from=Math.max(0,Math.min(out-6,LESSONS.length-12));
-$('#days').innerHTML=LESSONS.slice(from,from+12).map(([t,v],k)=>{const i=from+k,done=i<out;
-  return `<li${i===next?' class="now"':''}><strong>${i+1}</strong><span>${done?`<a href="${v?'https://youtu.be/'+v:PLAYLIST}">${esc(t)}</a><small>Out now</small>`:`${esc(t)}<small>${i===next?'Next: ':''}${day(at[i])}</small>`}</span></li>`}).join('');
+const out=next<0?LESSONS.length:next,from=Math.max(0,Math.min(out-3,LESSONS.length-8));
+$('#days').innerHTML=LESSONS.slice(from,from+8).map(([t,v],k)=>{const i=from+k,done=i<out;
+  return `<li${i===next?' class="now"':''}><b>${i+1}</b><span>${done?`<a href="${v?'https://youtu.be/'+v:PLAYLIST}">${esc(t)}</a>`:esc(t)}</span><small>${done?'Watch now':i===next?'Next':new Date(at[i]).toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'})}</small></li>`}).join('')+`<li class="all"><b></b><a href="${PLAYLIST}">See every lesson so far</a></li>`;
+if(next>=0){$('#nt').textContent=`Day ${next+1}: ${LESSONS[next][0]}`;$('#nd').textContent=`${day(at[next])}, 2:05 PM India time`;
+  const tick=()=>{const m=Math.max(0,Math.floor((at[next]-Date.now())/6e4));$('#count').innerHTML=[[Math.floor(m/1440),'days'],[Math.floor(m/60)%24,'hours'],[m%60,'minutes']].map(([n,u])=>`<span><b>${n}</b>${n===1?u.slice(0,-1):u}</span>`).join('')};
+  tick();setInterval(tick,15e3)}
+else{$('#nt').textContent='All 45 lessons are out';$('#nd').textContent='Watch them in any order'}
 
-const line=['Free network class on Network Guardian',nextLine,'Monday, Wednesday and Saturday at 2:05 PM IST','Taught in Malayalam, with English audio'].map(x=>`<span>${x}</span>`).join('');
-$('#tick').innerHTML=line.repeat(4);
-
-/* Packets travelling along the links in the picture */
-$('#packets').innerHTML=[[75,165,615,605],[400,225,1140,855],[910,210,1565,785],[520,225,945,570],[1330,195,1140,855],[390,225,95,805],[900,210,630,940]].map(([a,b,c,d],i)=>`<circle r="${i<4?11:8}" fill="#fff" opacity=".95"><animateMotion dur="${1.9+i*.35}s" begin="${-i*.6}s" repeatCount="indefinite" path="M${a} ${b}L${c} ${d}"/></circle>`).join('');
-
-/* ---- The advert reel ---- */
-const reel=$('.reel'),ads=$$('.ad'),names=['Classes','Kai Tha','KaiBooks','VaNa'];let cur=0,timer;
-$('#dots').innerHTML=names.map(n=>`<button type="button" aria-label="Show ${n}"><i></i>${n}</button>`).join('');
+/* ---- The advert: twelve leaves and seven tiles that rearrange into each picture ----
+   leaf = [x, y, width, length, angle, colour], tile = [x, y, width, height, corner, colour] */
+const W=[255,255,255],I=[159,203,232],B=[74,137,186],O=[240,122,46],G=[246,207,62],V=[129,140,248],rad=Math.PI/180;
+const spine=[130,300,470],leafX=[60,220,380,540];
+const PIX=[
+ {leaf:(i,t)=>{const x1=spine[i%3],x2=leafX[i>>2>2?0:Math.floor(i/3)],dx=x2-x1,dy=290;return[(x1+x2)/2,300,i%5===2?11:7,Math.hypot(dx,dy),-Math.atan2(dx,dy)/rad,i%5===2?O:i%2?I:B]},
+  tile:i=>i<3?[spine[i],140,118,38,9,W]:[leafX[i-3],462,104,34,9,I]},
+ {leaf:(i,t)=>{const a=i*30+t*7,l=i%2?150:255,r=l/2+16;return[300+Math.sin(a*rad)*r,300-Math.cos(a*rad)*r,i%2?34:58,l,a,i%2?O:i%4?W:G]},
+  tile:(i,t)=>{const a=i*51.4-t*11,r=i%2?272:232,s=[30,18,40,16,26,20,34][i];return[300+Math.cos(a*rad)*r,300+Math.sin(a*rad)*r,s,s,s/2,[I,G,B,W,O,I,V][i]]}},
+ {leaf:(i,t)=>{if(i>10)return[312,196,26,560,57,O];const h=70+i*31+Math.sin(t*1.3+i*.7)*10;return[62+i*47,500-h/2,30,h,0,i%3===2?W:i%3?I:B]},
+  tile:(i,t)=>[62+i*78,532,58,10,5,i===Math.floor(t*1.2)%7?O:B]},
+ {leaf:(i,t)=>i<2?[i?424:176,160,34,352,i?-52:52,W]:i<4?[i>2?410:190,212,18,290,i>2?-52:52,V]:i<6?[i>4?492:108,372,26,250,0,W]:i<7?[300,496,20,440,90,W]:[182+(i-7)*59,476-(i===9?100:i%2?62:78),32,(i===9?200:i%2?124:156)+Math.sin(t*1.4+i)*9,0,i===9?O:i%2?I:V],
+  tile:(i,t)=>[108+i*64,546,40,30,8,i<=Math.floor(t*1.4)%8-1?O:B]}];
+const P='M0-.5C.62-.2.62.2 0 .5C-.62.2-.62-.2 0-.5Z',H='M0-.5C.62-.2.62.2 0 .5Z';
+$('#art').innerHTML='<g id="lv">'+`<g><path d="${P}"/><path d="${H}" fill="#04121f" opacity=".17"/></g>`.repeat(12)+'</g><g id="tl">'+'<rect/>'.repeat(7)+'</g><g id="pk">'+'<circle r="6" fill="#fff"/>'.repeat(8)+'</g>';
+const lv=[...$('#lv').children],tl=[...$('#tl').children],pk=[...$('#pk').children];
+const flat=a=>[...a.slice(0,5),...a[5]],lerp=(a,b,k)=>a+(b-a)*k;
+const aim=(s,t)=>[...lv.map((_,i)=>flat(PIX[s].leaf(i,t))),...tl.map((_,i)=>flat(PIX[s].tile(i,t)))];
+let cur=0,clock=0,last=0,raf=0,shown=1,px=0,py=0,mx=0,my=0,held=calm,since=0;
+let pos=aim(0,0).map(a=>[300,300,2,2,a[4],...a.slice(5)]),vel=pos.map(a=>a.map(()=>0));
+const paint=()=>{const c=p=>`rgb(${p[5]|0},${p[6]|0},${p[7]|0})`;
+  pos.forEach((p,n)=>{if(n<12){const g=lv[n];g.setAttribute('transform',`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${p[4].toFixed(2)}) scale(${Math.max(.1,p[2]).toFixed(2)} ${Math.max(.1,p[3]).toFixed(1)})`);g.firstChild.setAttribute('fill',c(p))}
+    else{const r=tl[n-12],w=Math.max(0,p[2]),h=Math.max(0,p[3]);for(const[k,v]of[['x',p[0]-w/2],['y',p[1]-h/2],['width',w],['height',h],['rx',Math.max(0,p[4])]])r.setAttribute(k,v.toFixed(1));r.setAttribute('fill',c(p))}});
+  const o=cur===0?Math.min(1,Math.max(0,since-1.1)*2):0;
+  pk.forEach((c,i)=>{const a=spine[i%3],b=leafX[(i*3+1)%4],k=(clock*(.34+i%3*.07)+i*.37)%1,f=i%2?k:1-k;c.setAttribute('cx',lerp(a,b,f));c.setAttribute('cy',lerp(160,445,f));c.setAttribute('opacity',o*Math.sin(k*Math.PI))});
+  px=lerp(px,mx,.06);py=lerp(py,my,.06);$('#art').style.transform=`translate3d(${px}px,${py}px,0)`};
+const settle=()=>{pos=aim(cur,clock);since=9;paint()};
+const frame=now=>{raf=0;const dt=Math.min(.034,(now-last)/1000||.016);last=now;if(!held)clock+=dt;since+=dt;
+  const to=aim(cur,clock);
+  pos.forEach((p,n)=>{const lag=since<n*.022;if(lag)return;for(let k=0;k<8;k++){let d=to[n][k]-p[k];if(k===4&&n<12)d=((d+90)%180+180)%180-90;vel[n][k]+=(d*62-vel[n][k]*13.5)*dt;p[k]+=vel[n][k]*dt}});
+  paint();run()};
+const run=()=>{if(!raf&&shown&&!calm)raf=requestAnimationFrame(frame)};
+const hero=$('.hero'),acts=$$('.scenes article'),names=['Network Guardian','Kai Tha','KaiBooks','VaNa'],STAY=7500;let timer;
+$('#dots').innerHTML=names.map(n=>`<button type="button">${n}<i></i></button>`).join('');
 const dots=$$('#dots button');
-const show=n=>{cur=(n+ads.length)%ads.length;ads.forEach((a,i)=>a.classList.toggle('on',i===cur));
-  dots.forEach((d,i)=>{d.classList.toggle('on',i===cur);d.classList.toggle('done',i<cur);d.setAttribute('aria-current',i===cur)});
-  clearTimeout(timer);if(!reel.classList.contains('held'))timer=setTimeout(()=>show(cur+1),7000)};
-const hold=h=>{reel.classList.toggle('held',h);document.body.classList.toggle('halt',h);$('#pause').setAttribute('aria-label',h?'Play the adverts':'Pause the adverts');const s=$('#packets');h?s.pauseAnimations():s.unpauseAnimations();show(cur)};
-$('#pause').addEventListener('click',()=>hold(!reel.classList.contains('held')));
+const wait=()=>{clearTimeout(timer);if(!held)timer=setTimeout(()=>show(cur+1),STAY)};
+const show=n=>{const was=cur;cur=(n+4)%4;if(was!==cur)since=0;
+  acts.forEach((a,i)=>{a.classList.toggle('on',i===cur);a.classList.toggle('off',i===was&&was!==cur)});
+  dots.forEach((d,i)=>{d.classList.remove('on');void d.offsetWidth;d.classList.toggle('on',i===cur);d.setAttribute('aria-current',i===cur)});
+  calm?settle():run();wait()};
+const hold=h=>{held=h;hero.classList.toggle('held',h);$('#pause').setAttribute('aria-label',h?'Play the adverts':'Pause the adverts');show(cur)};
+$('#pause').addEventListener('click',()=>hold(!held));
 dots.forEach((d,i)=>d.addEventListener('click',()=>show(i)));
+hero.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=(e.clientX/innerWidth-.5)*-26;my=(e.clientY/innerHeight-.5)*-18}});
+const heroSeen=new IntersectionObserver(([e])=>{shown=e.isIntersecting;last=performance.now();run()});heroSeen.observe(hero);
 hold(calm);
 
 /* ---- The video screen: starts by itself, muted ---- */
